@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Official Digital Taxi Receipt</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --violet: #7c3aed;
+      --sky: #0284c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 32px;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.45);
+    }
+    .top-bar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 18px 20px 16px;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #059669;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .ref {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .company {
+      margin: 4px 0 2px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .body {
+      padding: 18px 20px 20px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .meta-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .meta-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .rows {
+      border-top: 1px dashed #cbd5e1;
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 10px 0;
+      margin-bottom: 14px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 5px 0;
+      font-size: 14px;
+    }
+    .row .k { color: #334155; }
+    .row .v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .row.disc .k, .row.disc .v { color: var(--violet); }
+    .bir-box {
+      display: none;
+      background: var(--amber-bg);
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #78350f;
+    }
+    .bir-box strong { color: #92400e; }
+    .total-box {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .total-box.discounted {
+      background: #064e3b;
+      border: 2px solid #10b981;
+    }
+    .total-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+    .total-box.discounted .total-lbl { color: #a7f3d0; }
+    .total-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 28px;
+      font-weight: 800;
+      color: #fbbf24;
+      letter-spacing: -0.02em;
+    }
+    .total-box.discounted .total-val { color: #6ee7b7; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      grid-column: 1 / -1;
+      background: var(--sky);
+      color: #ffffff;
+    }
+    .btn-pdf {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .btn-copy {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .foot {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    .toast.show { opacity: 1; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+      .actions, .foot, .toast { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top-bar">
+        <div class="top-row">
+          <span class="badge">LTFRB Official Digital Receipt</span>
+          <span id="refId" class="ref">REF #98765</span>
+        </div>
+        <h1 id="companyName" class="company">ALEXAN TRANSPORT</h1>
+        <div class="subtitle">Electronic Taxi Fare Summary</div>
+      </div>
+
+      <div class="body">
+        <div class="meta-grid">
+          <div>
+            <div class="meta-lbl">Driver</div>
+            <div id="driverName" class="meta-val">JUAN DELA CRUZ</div>
+          </div>
+          <div>
+            <div class="meta-lbl">Date</div>
+            <div id="tripDate" class="meta-val">2026-02-01</div>
+          </div>
+          <div>
+            <div class="meta-lbl">Distance</div>
+            <div id="tripDist" class="meta-val">0.00 km</div>
+          </div>
+          <div>
+            <div class="meta-lbl">Trip Duration</div>
+            <div id="tripTime" class="meta-val">00:00</div>
+          </div>
+        </div>
+
+        <p class="section-title">Fare Breakdown</p>
+        <div id="rowsContainer" class="rows"></div>
+
+        <div id="birBox" class="bir-box">
+          <strong>BIR Tax Recorded:</strong>
+          <span id="birText">Standard Philippine 20% statutory discount recorded on meter logs for tax reporting.</span>
+        </div>
+
+        <div id="totalBox" class="total-box">
+          <span id="totalLbl" class="total-lbl">Total Fare Paid</span>
+          <span id="totalVal" class="total-val">P 50.00</span>
+        </div>
+
+        <div class="actions">
+          <button id="btnShare" class="btn btn-primary" type="button">Share Receipt (Messenger / Viber / Email)</button>
+          <button id="btnPrint" class="btn btn-pdf" type="button">Save PDF / Print</button>
+          <button id="btnCopy" class="btn btn-copy" type="button">Copy Text</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">Generated directly by Alexan ESP32-S3 Digital Taximeter</div>
+  </div>
+
+  <div id="toast" class="toast">Copied to clipboard</div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+
+      function num(key, fallback) {
+        const raw = params.get(key);
+        if (raw === null || raw === '') return fallback;
+        const v = parseFloat(raw);
+        return Number.isFinite(v) && v >= 0 ? v : fallback;
+      }
+
+      const company = (params.get('c') || 'ALEXAN TRANSPORT').slice(0, 48);
+      const driver  = (params.get('d') || 'JUAN DELA CRUZ').slice(0, 48);
+      const dt      = (params.get('dt') || new Date().toISOString().slice(0, 10)).slice(0, 24);
+      const refId   = (params.get('id') || '98765').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16);
+      const flag    = num('f', 50.0);
+      const km      = num('k', 0.0);
+      const sec     = Math.floor(num('s', 0));
+      const total   = num('t', flag);
+      const gross   = num('g', total);
+      const discAmt = num('da', 0.0);
+      const dcCode  = (params.get('dc') || '').toUpperCase();
+      const exRaw   = params.get('ex') || '';
+
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      const timeStr = mm + ':' + ss;
+
+      const DISC_MAP = {
+        S: { name: 'Senior Citizen', law: 'RA 9994' },
+        P: { name: 'PWD', law: 'RA 10754' },
+        T: { name: 'Student', law: 'RA 11314' },
+        A: { name: 'Athlete / Coach', law: 'RA 10699' }
+      };
+      const discInfo = DISC_MAP[dcCode] || null;
+      const hasDisc = Boolean(discInfo && discAmt > 0);
+
+      // Parse compact extras (A=Airport P50, B=Baggage P30, K=Booking P40, T=Toll P50, ,N=Custom)
+      const extras = [];
+      if (exRaw) {
+        const parts = exRaw.split(',');
+        const flags = (parts[0] || '').toUpperCase();
+        if (flags.includes('A')) extras.push({ label: 'Airport Pickup Surcharge', amt: 50.0 });
+        if (flags.includes('B')) extras.push({ label: 'Baggage Handling', amt: 30.0 });
+        if (flags.includes('K')) extras.push({ label: 'Booking / Waiting', amt: 40.0 });
+        if (flags.includes('T')) extras.push({ label: 'Expressway Toll', amt: 50.0 });
+        if (parts.length > 1) {
+          const customAmt = parseFloat(parts[1]);
+          if (Number.isFinite(customAmt) && customAmt > 0) {
+            extras.push({ label: 'Custom Surcharge', amt: customAmt });
+          }
+        }
+      }
+
+      document.getElementById('companyName').textContent = company;
+      document.getElementById('driverName').textContent = driver;
+      document.getElementById('tripDate').textContent = dt;
+      document.getElementById('tripDist').textContent = km.toFixed(2) + ' km';
+      document.getElementById('tripTime').textContent = timeStr;
+      document.getElementById('refId').textContent = 'REF #' + refId;
+
+      const rowsEl = document.getElementById('rowsContainer');
+      function addRow(label, value, extraClass) {
+        const div = document.createElement('div');
+        div.className = 'row' + (extraClass ? ' ' + extraClass : '');
+        const k = document.createElement('span');
+        k.className = 'k';
+        k.textContent = label;
+        const v = document.createElement('span');
+        v.className = 'v';
+        v.textContent = value;
+        div.appendChild(k);
+        div.appendChild(v);
+        rowsEl.appendChild(div);
+      }
+
+      addRow('Flagdown Base Fare', 'P ' + flag.toFixed(2));
+      addRow('Distance (' + km.toFixed(2) + ' km) & Time (' + timeStr + ')', 'Included');
+
+      extras.forEach(function (ex) {
+        addRow(ex.label, '+P ' + ex.amt.toFixed(2));
+      });
+
+      if (hasDisc) {
+        addRow('Gross Fare (Before Discount)', 'P ' + gross.toFixed(2));
+        addRow(discInfo.name + ' -20% (' + discInfo.law + ')', '-P ' + discAmt.toFixed(2), 'disc');
+        const birBox = document.getElementById('birBox');
+        birBox.style.display = 'block';
+        document.getElementById('birText').textContent =
+          discInfo.name + ' 20% statutory discount (' + discInfo.law + ', -P ' + discAmt.toFixed(2) + ') is recorded on the taximeter for BIR tax reporting.';
+        document.getElementById('totalBox').classList.add('discounted');
+        document.getElementById('totalLbl').textContent = 'New Total Paid';
+      }
+
+      document.getElementById('totalVal').textContent = 'P ' + total.toFixed(2);
+
+      // Build clean plain-text version for Share / Copy
+      const lines = [
+        company,
+        'OFFICIAL DIGITAL TAXI RECEIPT (LTFRB)',
+        'Ref #' + refId + ' | Date: ' + dt,
+        'Driver: ' + driver,
+        '------------------------------',
+        'Flagdown: P ' + flag.toFixed(2),
+        'Distance: ' + km.toFixed(2) + ' km | Time: ' + timeStr
+      ];
+      extras.forEach(function (ex) {
+        lines.push(ex.label + ': +P ' + ex.amt.toFixed(2));
+      });
+      if (hasDisc) {
+        lines.push('Gross Fare: P ' + gross.toFixed(2));
+        lines.push(discInfo.name + ' -20% (' + discInfo.law + '): -P ' + discAmt.toFixed(2));
+        lines.push('*Recorded for BIR Tax Reporting*');
+      }
+      lines.push('------------------------------');
+      lines.push('TOTAL FARE PAID: P ' + total.toFixed(2));
+      const plainText = lines.join('\n');
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(function () { t.classList.remove('show'); }, 2200);
+      }
+
+      document.getElementById('btnPrint').addEventListener('click', function () {
+        window.print();
+      });
+
+      document.getElementById('btnCopy').addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(plainText).then(function () {
+            showToast('Receipt copied to clipboard!');
+          }).catch(function () {
+            showToast('Use Print / Save PDF to save');
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = plainText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Receipt copied to clipboard!');
+        }
+      });
+
+      document.getElementById('btnShare').addEventListener('click', function () {
+        if (navigator.share) {
+          navigator.share({
+            title: 'Official Taxi Receipt - ' + company,
+            text: plainText,
+            url: window.location.href
+          }).catch(function () {});
+        } else {
+          document.getElementById('btnCopy').click();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
